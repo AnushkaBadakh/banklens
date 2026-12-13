@@ -1,3 +1,4 @@
+![CI](https://github.com/AnushkaBadakh/banklens/actions/workflows/ci.yml/badge.svg)
 # BankLens
 
 Banking risk analytics in Python. It scores transactions for fraud with a machine learning model and triages customer complaints with an LLM, both served through one FastAPI service.
