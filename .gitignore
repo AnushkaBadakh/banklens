@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Data and trained models are generated, not committed
+data/*.csv
+models_store/*.joblib
+models_store/*.json
+.env
