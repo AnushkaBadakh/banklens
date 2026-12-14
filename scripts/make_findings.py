@@ -1,10 +1,10 @@
-
 """Generate BankLens findings charts."""
 
 import argparse
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
@@ -15,7 +15,6 @@ from sklearn.model_selection import train_test_split
 
 from banklens.config import DEFAULT_MODEL_PATH, LABEL_COLUMN
 from banklens.models.fraud_model import FraudModel
-
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--data", default="data/transactions.csv")
@@ -32,9 +31,7 @@ model = FraudModel.load(DEFAULT_MODEL_PATH)
 X = df.drop(columns=[LABEL_COLUMN])
 y = df[LABEL_COLUMN]
 
-_, X_test, _, y_test = train_test_split(
-    X, y, test_size=0.2, stratify=y, random_state=args.seed
-)
+_, X_test, _, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=args.seed)
 
 proba = model.predict_proba(X_test)
 amount = X_test["amount"].to_numpy()
@@ -46,11 +43,8 @@ by_type = df.groupby("type")[LABEL_COLUMN].agg(["sum", "mean"])
 fig, ax = plt.subplots(figsize=(7, 4))
 ax.bar(by_type.index, by_type["mean"] * 100)
 
-for i, (cases, rate) in enumerate(
-    zip(by_type["sum"], by_type["mean"], strict=True)
-):
-    ax.text(i, rate * 100, f"{int(cases)} cases",
-            ha="center", va="bottom", fontsize=9)
+for i, (cases, rate) in enumerate(zip(by_type["sum"], by_type["mean"], strict=True)):
+    ax.text(i, rate * 100, f"{int(cases)} cases", ha="center", va="bottom", fontsize=9)
 
 ax.set_ylabel("Fraud rate (%)")
 ax.set_title("Fraud rate by transaction type")
@@ -102,9 +96,7 @@ ax.scatter(
 
 ax.set_xlabel("Recall")
 ax.set_ylabel("Precision")
-ax.set_title(
-    f"Precision vs recall (AP {average_precision_score(y_true, proba):.3f})"
-)
+ax.set_title(f"Precision vs recall (AP {average_precision_score(y_true, proba):.3f})")
 ax.legend()
 fig.tight_layout()
 fig.savefig(OUT_DIR / "precision-recall.png", dpi=150)
@@ -117,9 +109,7 @@ thresholds = np.linspace(0.01, 0.99, 99)
 def total_cost(threshold):
     flagged_at = proba >= threshold
     false_alarms = int((flagged_at & (y_true == 0)).sum())
-    missed_fraud = float(
-        amount[(~flagged_at) & (y_true == 1)].sum()
-    )
+    missed_fraud = float(amount[(~flagged_at) & (y_true == 1)].sum())
     return false_alarms * args.review_cost + missed_fraud
 
 
@@ -136,9 +126,7 @@ ax.axvline(best_threshold, linestyle=":", label="Cheapest threshold")
 
 ax.set_xlabel("Decision threshold")
 ax.set_ylabel("Cost (missed fraud + review cost)")
-ax.set_title(
-    f"Threshold vs cost (assumed review cost: {args.review_cost:g})"
-)
+ax.set_title(f"Threshold vs cost (assumed review cost: {args.review_cost:g})")
 ax.legend()
 fig.tight_layout()
 fig.savefig(OUT_DIR / "threshold-cost.png", dpi=150)

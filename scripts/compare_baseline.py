@@ -1,4 +1,3 @@
-
 """Compare the Random Forest against a plain Logistic Regression baseline."""
 
 import pandas as pd
@@ -14,7 +13,6 @@ from sklearn.preprocessing import StandardScaler
 
 from banklens.config import LABEL_COLUMN
 from banklens.etl.features import FeatureBuilder
-
 
 df = pd.read_csv("data/transactions.csv")
 
