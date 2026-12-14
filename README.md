@@ -72,6 +72,26 @@ Choose with `BANKLENS_LLM_BACKEND`:
 
 Whatever the backend returns goes through the same pipeline: the text is cleaned and personal identifiers (emails, card and account numbers) are masked before it leaves the process, the reply must parse as JSON and match a strict schema, and any failure (timeout, malformed output, invented category) falls back to the rule-based classifier and is flagged with `fallback_used: true`. The complaint is wrapped in delimiter tags, and tags inside customer text are stripped so a complaint cannot close the block and inject instructions.
 
+### Live LLM Integration Test
+
+Tested BankLens using a locally hosted **Llama 3.2 (3B)** model through Ollama.
+
+| Check | Result |
+|---|---|
+| LLM backend | Ollama |
+| Model | llama3.2:3b |
+| Complaint category | Fraud |
+| Priority | High |
+| Fallback used | False |
+| Card number masking | Verified |
+| Email masking | Verified |
+
+The live API test successfully generated a complaint summary with PII masked and without using the rule-based fallback.
+
+![Live Ollama integration test](docs/images/llm-live.png)
+
+
+
 ## Design decisions
 
 * **One feature code path.** `FeatureBuilder` is the first step of the scikit-learn pipeline, so training and serving run identical code. This prevents train/serve skew.
