@@ -1,4 +1,3 @@
-![CI](https://github.com/AnushkaBadakh/banklens/actions/workflows/ci.yml/badge.svg)
 # BankLens
 
 Banking risk analytics in Python. It scores transactions for fraud with a machine learning model and triages customer complaints with an LLM, both served through one FastAPI service.
@@ -118,3 +117,16 @@ tests/                 pytest suite
 * `joblib` model files use pickle. Only load model files you trained yourself.
 * There is no authentication, rate limiting or persistence. Add them before exposing the service publicly.
 * The rule-based classifier is a keyword matcher. It is a safety net, not a substitute for a real LLM.
+
+
+## Model Comparison
+
+BankLens compares a Random Forest model with a Logistic Regression baseline using the PaySim transaction dataset.
+
+| Metric | Random Forest | Logistic Regression |
+|---|---:|---:|
+| Precision | 0.9923 | 0.0496 |
+| Recall | 1.0000 | 1.0000 |
+| Average Precision | 1.0000 | 0.6590 |
+
+Random Forest achieved a higher Average Precision score, making it the better-performing model in this experiment.
