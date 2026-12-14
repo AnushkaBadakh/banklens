@@ -119,9 +119,17 @@ tests/                 pytest suite
 * The rule-based classifier is a keyword matcher. It is a safety net, not a substitute for a real LLM.
 
 
-## Model Comparison
 
-BankLens compares a Random Forest model with a Logistic Regression baseline using the PaySim transaction dataset.
+## PaySim Model Evaluation
+
+BankLens was evaluated using a 500,000-transaction sample from the PaySim synthetic mobile-money dataset.
+
+- Training set: 400,000 transactions
+- Test set: 100,000 transactions
+- Fraud cases in test set: 129
+- Dataset sampling: Random sample with seed 42
+
+### Model Comparison
 
 | Metric | Random Forest | Logistic Regression |
 |---|---:|---:|
@@ -129,4 +137,35 @@ BankLens compares a Random Forest model with a Logistic Regression baseline usin
 | Recall | 1.0000 | 1.0000 |
 | Average Precision | 1.0000 | 0.6590 |
 
-Random Forest achieved a higher Average Precision score, making it the better-performing model in this experiment.
+Random Forest achieved a higher Average Precision score than Logistic Regression.
+
+**Note:** The Random Forest uses a tuned threshold of 0.2625, while Logistic Regression uses the default 0.5 threshold. Therefore, precision and recall are not directly comparable between the two models. Average Precision is the more suitable comparison here.
+
+### Findings and Visualizations
+
+**1. Fraud rate by transaction type**
+
+![Fraud rate by type](docs/images/fraud-by-type.png)
+
+**2. Transaction amount distribution**
+
+![Amount distribution](docs/images/amount-distribution.png)
+
+**3. Precision-recall curve**
+
+![Precision recall](docs/images/precision-recall.png)
+
+**4. Threshold cost analysis**
+
+![Threshold cost](docs/images/threshold-cost.png)
+
+The cost analysis uses an assumed analyst review cost of 5 per flagged transaction. It is an illustrative experiment, not a measurement of actual banking costs or savings.
+
+### Limitations
+
+- PaySim is a simulated dataset and does not represent all real-world banking transaction patterns.
+- Model performance on this dataset does not guarantee performance on live banking data.
+- The threshold cost analysis depends on an assumed review cost.
+- The rule-based complaint classifier uses keyword matching and is a fallback, not a replacement for a production LLM.
+- The service currently has no authentication, rate limiting or persistence.
+- Only load model files that you have trained and trust.
