@@ -1,9 +1,7 @@
-
 """Compare fraud model performance across feature sets."""
 
 import numpy as np
 import pandas as pd
-
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     average_precision_score,
@@ -39,9 +37,7 @@ test_features = builder.transform(X_test)
 full_model = FraudModel(random_state=SEED)
 full_model.pipeline.fit(X_train, y_train)
 
-full_oob = np.nan_to_num(
-    full_model.pipeline.named_steps["clf"].oob_decision_function_[:, 1]
-)
+full_oob = np.nan_to_num(full_model.pipeline.named_steps["clf"].oob_decision_function_[:, 1])
 full_threshold = full_model._tune_threshold(y_train.to_numpy(), full_oob)
 full_probabilities = full_model.predict_proba(X_test)
 
@@ -72,15 +68,11 @@ reduced_clf = RandomForestClassifier(
 reduced_clf.fit(reduced_train, y_train)
 
 reduced_oob = np.nan_to_num(reduced_clf.oob_decision_function_[:, 1])
-reduced_threshold = full_model._tune_threshold(
-    y_train.to_numpy(), reduced_oob
-)
+reduced_threshold = full_model._tune_threshold(y_train.to_numpy(), reduced_oob)
 reduced_probabilities = reduced_clf.predict_proba(reduced_test)[:, 1]
 
 # Type-only model
-type_columns = [
-    c for c in train_features.columns if c.startswith("type_")
-]
+type_columns = [c for c in train_features.columns if c.startswith("type_")]
 
 type_clf = RandomForestClassifier(
     n_estimators=200,
@@ -131,13 +123,23 @@ print("\nOrigin mismatch, fraud:", f"{mismatch[y_train == 1].mean():.2%}")
 print("Origin mismatch, legitimate:", f"{mismatch[y_train == 0].mean():.2%}")
 
 # Only values known before the transaction is processed
-pre = ["step_hour", "amount", "log_amount", "oldbalanceOrg", "oldbalanceDest",
-       "dest_was_empty", "amount_to_balance_ratio"]
+pre = [
+    "step_hour",
+    "amount",
+    "log_amount",
+    "oldbalanceOrg",
+    "oldbalanceDest",
+    "dest_was_empty",
+    "amount_to_balance_ratio",
+]
 pre += [c for c in train_features.columns if c.startswith("type_")]
 
 pre_clf = RandomForestClassifier(
-    n_estimators=200, min_samples_leaf=2,
-    class_weight="balanced_subsample", n_jobs=-1, random_state=SEED,
+    n_estimators=200,
+    min_samples_leaf=2,
+    class_weight="balanced_subsample",
+    n_jobs=-1,
+    random_state=SEED,
 )
 pre_clf.fit(train_features[pre], y_train)
 ap = average_precision_score(y_test, pre_clf.predict_proba(test_features[pre])[:, 1])

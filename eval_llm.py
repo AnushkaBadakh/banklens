@@ -3,10 +3,10 @@
 Put this in the BankLens root, start Ollama, then run:  python eval_llm.py
 Uses llama3.2:3b unless BANKLENS_OLLAMA_MODEL is set.
 """
+
 import os
 
 from banklens.genai import ComplaintAnalyser, OllamaBackend, RuleBasedBackend
-from banklens.genai.prompts import COMPLAINT_OPEN
 
 DEFINITIONS = """Category guide:
 fraud = someone else took or tried to take money, card details or identity, including scams.
@@ -18,22 +18,50 @@ other = general questions and requests."""
 # (complaint, category, priority). Priority follows the guide in prompts.py.
 CASES = [
     ("Money left my account to a person I have never heard of.", "fraud", "high"),
-    ("A caller pretending to be from your bank got my OTP and emptied my savings.", "fraud", "high"),
-    ("There are three purchases from another country and I have never been there.", "fraud", "high"),
+    (
+        "A caller pretending to be from your bank got my OTP and emptied my savings.",
+        "fraud",
+        "high",
+    ),
+    (
+        "There are three purchases from another country and I have never been there.",
+        "fraud",
+        "high",
+    ),
     ("Someone opened a loan in my name that I never applied for.", "fraud", "high"),
-    ("I paid for a phone through a link in a text message and it was a fake shop.", "fraud", "high"),
+    (
+        "I paid for a phone through a link in a text message and it was a fake shop.",
+        "fraud",
+        "high",
+    ),
     ("My wallet was taken on the bus and the card has been used since.", "fraud", "high"),
     ("The same electricity payment was taken from my account two times.", "billing", "medium"),
-    ("You added an annual fee although the card was sold to me as free for life.", "billing", "medium"),
-    ("I returned the item weeks ago but the money is still not back on my card.", "billing", "medium"),
+    (
+        "You added an annual fee although the card was sold to me as free for life.",
+        "billing",
+        "medium",
+    ),
+    (
+        "I returned the item weeks ago but the money is still not back on my card.",
+        "billing",
+        "medium",
+    ),
     ("I paid my bill before the due date and still got a penalty.", "billing", "medium"),
     ("The interest on my loan this month is higher than the agreed rate.", "billing", "medium"),
     ("The ATM did not give me cash but the amount was deducted.", "billing", "medium"),
     ("The app keeps saying my PIN is wrong and now I cannot get in.", "account_access", "medium"),
     ("My account was frozen without warning and I cannot pay my rent.", "account_access", "medium"),
     ("The one time code never reaches my phone so I cannot sign in.", "account_access", "medium"),
-    ("I changed my number and now net banking will not let me through.", "account_access", "medium"),
-    ("My debit card is declined everywhere even though I have enough balance.", "account_access", "medium"),
+    (
+        "I changed my number and now net banking will not let me through.",
+        "account_access",
+        "medium",
+    ),
+    (
+        "My debit card is declined everywhere even though I have enough balance.",
+        "account_access",
+        "medium",
+    ),
     ("Your system blocked my card while I am travelling.", "account_access", "medium"),
     ("The staff at the branch spoke to me as if I was wasting their time.", "service", "low"),
     ("I have emailed four times and nobody has replied.", "service", "low"),
@@ -58,6 +86,7 @@ class WithoutDefinitions(OllamaBackend):
 class WithDefinitions(OllamaBackend):
     def complete(self, prompt):
         return super().complete(prompt)
+
 
 def evaluate(name, backend):
     analyser = ComplaintAnalyser(backend)
