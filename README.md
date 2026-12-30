@@ -95,7 +95,7 @@ The live API test successfully generated a complaint summary with PII masked and
 ## Design decisions
 
 * **One feature code path.** `FeatureBuilder` is the first step of the scikit-learn pipeline, so training and serving run identical code. This prevents train/serve skew.
-* **Imbalanced classes.** Fraud is rare, so the forest uses `class_weight="balanced_subsample"`, the decision threshold is tuned on out-of-bag predictions from the training data only, and metrics are reported on a held-out split the tuning never touched. Accuracy is not reported because it is meaningless at a 2% fraud rate.
+* **Imbalanced classes.** Fraud is rare, so the forest uses `class_weight="balanced_subsample"`, the decision threshold is tuned on out-of-bag predictions from the training data only, and metrics are reported on a held-out split the tuning never touched. Accuracy is not reported because it is misleading for a highly imbalanced dataset (0.1294% fraud in this sample).
 * **Fail loudly on bad data.** `TransactionValidator` reports every problem in one error instead of the first one found.
 * **Dependency injection.** `create_app(model=..., analyser=...)` lets tests run with fakes, so the suite is fast, offline and needs no API key.
 
@@ -157,10 +157,33 @@ BankLens was evaluated using a 500,000-transaction sample from the PaySim synthe
 | Recall | 1.0000 | 1.0000 |
 | Average Precision | 1.0000 | 0.6590 |
 
+**Note:** Both models are evaluated on the same synthetic PaySim data and may benefit from its artificial fraud patterns. Their results should not be interpreted as real-world banking performance.
+
 Random Forest achieved a higher Average Precision score than Logistic Regression.
 
 **Note:** The Random Forest uses a tuned threshold of 0.2625, while Logistic Regression uses the default 0.5 threshold. Therefore, precision and recall are not directly comparable between the two models. Average Precision is the more suitable comparison here.
 
+
+### Why are the fraud scores so high?
+
+| Feature set | Average Precision |
+|---|---:|
+| All features | 1.0000 |
+| Pre-transaction only | 0.9965 |
+| Balance features removed | 0.2369 |
+| Transaction type only | 0.0054 |
+
+The model benefits from strong patterns in PaySim's synthetic data.
+
+In the training data, 98.46% of fraudulent transactions use the sender's entire previous balance, compared with 0.00% of legitimate transactions (rounded).
+
+Additionally, the sender's balance consistency check identifies 79.95% of legitimate transactions as mismatches, compared with 0.19% of fraudulent transactions. This check uses post-transaction information.
+
+The "balance features removed" experiment removes both previous and updated balance fields, along with balance-derived features.
+
+The pre-transaction experiment shows that the model can still achieve high performance without post-transaction information. However, these results may reflect patterns specific to PaySim rather than real-world fraud behaviour.
+
+The API still uses the full-feature model, so its fraud scores are for demonstration only.
 ### Findings and Visualizations
 
 **1. Fraud rate by transaction type**
