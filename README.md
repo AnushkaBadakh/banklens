@@ -90,7 +90,18 @@ The live API test successfully generated a complaint summary with PII masked and
 
 ![Live Ollama integration test](docs/images/llm-live.png)
 
+### Prompt evaluation
 
+30 hand-labelled complaints, llama3.2:3b, three runs (`python eval_llm.py`).
+
+| Correct out of 30 | Without category definitions | With definitions |
+|---|---:|---:|
+| Category | 23-24 | 26-29 |
+| Priority | 23-24 | 24-25 |
+
+The keyword fallback scored 9 on category and 14 on priority. The test set
+is small and was written to avoid obvious keywords, so these results are
+early evidence, not expected production accuracy.
 
 ## Design decisions
 
